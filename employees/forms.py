@@ -19,6 +19,27 @@ class EmployeeCreationForm(forms.Form):
         validators=[validate_password]
     )
 
+    employee_id = forms.CharField(max_length=20)
+    phone = forms.CharField(max_length=15)
+    department = forms.CharField(max_length=100)
+    designation = forms.CharField(max_length=100)
+
+    def clean_username(self):
+        username = self.cleaned_data['username']
+
+        if User.objects.filter(username=username).exists():
+            raise ValidationError("This username already exists.")
+
+        return username
+
+    def clean_employee_id(self):
+        employee_id = self.cleaned_data['employee_id']
+
+        if EmployeeProfile.objects.filter(employee_id=employee_id).exists():
+            raise ValidationError("This Employee ID already exists.")
+
+        return employee_id
+
 
 class EmployeeUpdateForm(forms.Form):
 
@@ -46,28 +67,6 @@ class EmployeeUpdateForm(forms.Form):
             existing = existing.exclude(pk=self.employee.pk)
 
         if existing.exists():
-            raise ValidationError("This Employee ID already exists.")
-
-        return employee_id
-
-
-    employee_id = forms.CharField(max_length=20)
-    phone = forms.CharField(max_length=15)
-    department = forms.CharField(max_length=100)
-    designation = forms.CharField(max_length=100)
-
-    def clean_username(self):
-        username = self.cleaned_data['username']
-
-        if User.objects.filter(username=username).exists():
-            raise ValidationError("This username already exists.")
-
-        return username
-
-    def clean_employee_id(self):
-        employee_id = self.cleaned_data['employee_id']
-
-        if EmployeeProfile.objects.filter(employee_id=employee_id).exists():
             raise ValidationError("This Employee ID already exists.")
 
         return employee_id
