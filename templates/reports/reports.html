@@ -1,0 +1,762 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reports | ETMS{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Reports Dashboard */
+.reports-page {
+    animation: reportFade 0.5s ease;
+}
+
+@keyframes reportFade {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.reports-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.reports-page .page-header h2 {
+    font-size: 25px;
+    font-weight: 700;
+    color: #172554;
+    margin-bottom: 5px;
+}
+
+.reports-page .page-header p {
+    color: #64748b;
+    margin: 0;
+    font-size: 14px;
+}
+
+.reports-page .report-btn {
+    background: #172554;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 17px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.25s;
+}
+
+.reports-page .report-btn:hover {
+    background: #263d78;
+    transform: translateY(-2px);
+}
+
+.reports-page .filter-card,
+.reports-page .report-card {
+    background: #fff;
+    border: 1px solid #e5eaf2;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    height: 100%;
+    transition: 0.25s;
+}
+
+.reports-page .report-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+.reports-page .filter-card {
+    margin-bottom: 22px;
+}
+
+.reports-page .filter-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 7px;
+}
+
+.reports-page .form-control,
+.reports-page .form-select {
+    border: 1px solid #dce3ed;
+    border-radius: 7px;
+    font-size: 13px;
+    padding: 9px 11px;
+}
+
+.reports-page .form-control:focus,
+.reports-page .form-select:focus {
+    border-color: #647cba;
+    box-shadow: 0 0 0 3px rgba(59, 85, 150, 0.1);
+}
+
+.reports-page .stat-card {
+    background: white;
+    border: 1px solid #e5eaf2;
+    border-radius: 12px;
+    padding: 20px;
+    height: 100%;
+    transition: 0.25s;
+}
+
+.reports-page .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+.reports-page .stat-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.reports-page .stat-card h3 {
+    color: #172554;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.reports-page .stat-card p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.reports-page .report-card h5 {
+    color: #172554;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.reports-page .card-subtitle {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.reports-page .progress {
+    height: 9px;
+    background: #edf1f7;
+    border-radius: 20px;
+}
+
+.reports-page .progress-bar {
+    border-radius: 20px;
+    transition: width 0.7s ease;
+}
+
+.reports-page .status-row {
+    margin-bottom: 18px;
+}
+
+.reports-page .status-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 8px;
+    color: #475569;
+}
+
+.reports-page .table {
+    font-size: 13px;
+    vertical-align: middle;
+    margin-bottom: 0;
+}
+
+.reports-page .table th {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: #f8fafc;
+    padding: 13px 10px;
+    white-space: nowrap;
+}
+
+.reports-page .table td {
+    padding: 13px 10px;
+    color: #334155;
+}
+
+.reports-page .table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.reports-page .employee-avatar {
+    width: 32px;
+    height: 32px;
+    background: #e8edfa;
+    color: #263d78;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 8px;
+}
+
+.reports-page .badge-status {
+    border-radius: 20px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.reports-page .completed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.reports-page .progress-status {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.reports-page .pending {
+    background: #fef3c7;
+    color: #a16207;
+}
+
+.reports-page .overdue {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.reports-page .project-item {
+    margin-bottom: 20px;
+}
+
+.reports-page .project-item:last-child {
+    margin-bottom: 0;
+}
+
+.reports-page .project-name {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #334155;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.reports-page .report-footer {
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: right;
+    margin-top: 20px;
+}
+
+@media(max-width: 768px) {
+    .reports-page .page-header h2 {
+        font-size: 21px;
+    }
+
+    .reports-page .filter-card,
+    .reports-page .report-card,
+    .reports-page .stat-card {
+        padding: 15px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .reports-page,
+    .reports-page * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Print Report */
+@media print {
+    body {
+        background: white !important;
+    }
+
+    .sidebar,
+    .navbar,
+    .filter-card,
+    .report-btn {
+        display: none !important;
+    }
+
+    .reports-page {
+        padding: 0 !important;
+    }
+
+    .reports-page .report-card,
+    .reports-page .stat-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .reports-page .report-card:hover,
+    .reports-page .stat-card:hover {
+        transform: none !important;
+    }
+
+    .reports-page .table {
+        font-size: 11px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="reports-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2>
+                <i class="bi bi-bar-chart-line me-2"></i>
+                Reports & Analytics
+            </h2>
+            <p>Monitor employee performance, projects and task progress.</p>
+        </div>
+
+        
+<div class="d-flex flex-wrap gap-2">
+
+    <a href="{% url 'export_employee_csv' %}?start_date={{ start_date }}&end_date={{ end_date }}"
+       class="report-btn text-decoration-none">
+
+        <i class="bi bi-file-earmark-spreadsheet me-2"></i>
+        Employee CSV
+
+    </a>
+
+    <a href="{% url 'export_task_csv' %}?start_date={{ start_date }}&end_date={{ end_date }}"
+       class="report-btn text-decoration-none">
+
+        <i class="bi bi-file-earmark-arrow-down me-2"></i>
+        Task CSV
+
+    </a>
+
+    <button class="report-btn" onclick="window.print()">
+
+        <i class="bi bi-printer me-2"></i>
+        Export / Print Report
+
+    </button>
+
+</div>
+
+    </div>
+
+
+    <!-- Date Filter -->
+    <form method="GET" action="{% url 'report_dashboard' %}" class="filter-card">
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-md-4">
+                <label class="filter-label" for="startDate">Start Date</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="startDate"
+                    name="start_date"
+                    value="{{ start_date }}"
+                >
+            </div>
+
+            <div class="col-md-4">
+                <label class="filter-label" for="endDate">End Date</label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="endDate"
+                    name="end_date"
+                    value="{{ end_date }}"
+                >
+            </div>
+
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="report-btn flex-fill">
+                    <i class="bi bi-funnel me-1"></i>
+                    Apply Filter
+                </button>
+
+                <a href="{% url 'report_dashboard' %}"
+                   class="btn btn-outline-secondary flex-fill"
+                   style="font-size:13px">
+                    Reset
+                </a>
+            </div>
+
+        </div>
+    </form>
+
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#e8edfa;color:#263d78">
+                    <i class="bi bi-people"></i>
+                </div>
+                <h3>{{ total_employees }}</h3>
+                <p>Total Employees</p>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#dbeafe;color:#1d4ed8">
+                    <i class="bi bi-folder2-open"></i>
+                </div>
+                <h3>{{ total_projects }}</h3>
+                <p>Total Projects</p>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#dcfce7;color:#15803d">
+                    <i class="bi bi-check2-square"></i>
+                </div>
+                <h3>{{ total_tasks }}</h3>
+                <p>Total Tasks</p>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#fef3c7;color:#a16207">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <h3>{{ pending_tasks|stringformat:"02d" }}</h3>
+                <p>Pending Tasks</p>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Task Status and Project Progress -->
+    <div class="row g-3 mb-4">
+
+        <!-- Task Status Overview -->
+        <div class="col-lg-6">
+            <div class="report-card">
+
+                <h5>
+                    <i class="bi bi-pie-chart me-2"></i>
+                    Task Status Overview
+                </h5>
+
+                <p class="card-subtitle">Distribution of all assigned tasks</p>
+
+                <div class="status-row">
+                    <div class="status-info">
+                        <span>Completed</span>
+                        <strong>{{ completed_tasks }} Tasks ({{ completed_percentage }}%)</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success"
+                             style="width:{{ completed_percentage }}%"></div>
+                    </div>
+                </div>
+
+                <div class="status-row">
+                    <div class="status-info">
+                        <span>In Progress</span>
+                        <strong>{{ in_progress_tasks }} Tasks ({{ in_progress_percentage }}%)</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-primary"
+                             style="width:{{ in_progress_percentage }}%"></div>
+                    </div>
+                </div>
+
+                <div class="status-row">
+                    <div class="status-info">
+                        <span>Pending</span>
+                        <strong>{{ pending_tasks }} Tasks ({{ pending_percentage }}%)</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-warning"
+                             style="width:{{ pending_percentage }}%"></div>
+                    </div>
+                </div>
+
+                <div class="status-row">
+                    <div class="status-info">
+                        <span>Submitted</span>
+                        <strong>{{ submitted_tasks }} Tasks ({{ submitted_percentage }}%)</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-info"
+                             style="width:{{ submitted_percentage }}%"></div>
+                    </div>
+                </div>
+
+                <div class="status-row mb-0">
+                    <div class="status-info">
+                        <span>Revision Required</span>
+                        <strong>{{ revision_tasks }} Tasks ({{ revision_percentage }}%)</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-danger"
+                             style="width:{{ revision_percentage }}%"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Project Progress -->
+        <div class="col-lg-6">
+            <div class="report-card">
+
+                <h5>
+                    <i class="bi bi-graph-up-arrow me-2"></i>
+                    Project Progress
+                </h5>
+
+                <p class="card-subtitle">Current completion status of projects</p>
+
+                {% for item in project_reports %}
+
+                <div class="project-item">
+
+                    <div class="project-name">
+                        <span>{{ item.project.project_name }}</span>
+                        <span>{{ item.progress }}%</span>
+                    </div>
+
+                    <div class="progress">
+                        <div class="progress-bar bg-primary"
+                             style="width:{{ item.progress }}%"></div>
+                    </div>
+
+                    <small class="text-muted">
+                        {{ item.completed_tasks }} of {{ item.total_tasks }} tasks completed
+                    </small>
+
+                </div>
+
+                {% empty %}
+
+                <p class="text-muted mb-0">No project data available.</p>
+
+                {% endfor %}
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Employee Performance -->
+    <div class="report-card mb-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <h5>
+                    <i class="bi bi-person-lines-fill me-2"></i>
+                    Employee Performance
+                </h5>
+                <p class="card-subtitle mb-0">
+                    Task completion summary by employee
+                </p>
+            </div>
+
+            <span class="badge bg-light text-dark border">
+                Live Database Data
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table">
+
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Department</th>
+                        <th>Assigned</th>
+                        <th>Completed</th>
+                        <th>Pending</th>
+                        <th>Performance</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for employee in employee_reports %}
+
+                    <tr>
+                        <td>
+                            <span class="employee-avatar">
+                                {{ employee.initials }}
+                            </span>
+                            {{ employee.name }}
+                        </td>
+
+                        <td>{{ employee.department }}</td>
+
+                        <td>{{ employee.assigned }}</td>
+
+                        <td>
+                            <span class="badge-status completed">
+                                {{ employee.completed }}
+                            </span>
+                        </td>
+
+                        <td>{{ employee.pending }}</td>
+
+                        <td>
+                            <strong>{{ employee.performance }}%</strong>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            No employee performance data available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+
+    <!-- Task Completion Report -->
+    <div class="report-card">
+
+        <div class="mb-3">
+            <h5>
+                <i class="bi bi-clipboard-data me-2"></i>
+                Task Completion Report
+            </h5>
+            <p class="card-subtitle mb-0">
+                Recent task status and deadlines
+            </p>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table">
+
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Assigned To</th>
+                        <th>Due Date</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for task in recent_tasks %}
+
+                    <tr>
+                        <td>{{ task.title }}</td>
+
+                        <td>
+                            {{ task.assigned_to.user.get_full_name|default:task.assigned_to.user.username }}
+                        </td>
+
+                        <td>{{ task.deadline|date:"d M Y" }}</td>
+
+                        <td>{{ task.priority }}</td>
+
+                        <td>
+
+                            {% if task.status == 'Completed' %}
+                                <span class="badge-status completed">
+                                    Completed
+                                </span>
+
+                            {% elif task.status == 'In Progress' %}
+                                <span class="badge-status progress-status">
+                                    In Progress
+                                </span>
+
+                            {% elif task.status == 'Pending' %}
+                                <span class="badge-status pending">
+                                    Pending
+                                </span>
+
+                            {% elif task.status == 'Submitted' %}
+                                <span class="badge-status progress-status">
+                                    Submitted
+                                </span>
+
+                            {% elif task.status == 'Revision Required' %}
+                                <span class="badge-status overdue">
+                                    Revision Required
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            No task records available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="report-footer">
+            Report generated by ETMS
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+function applyReportFilter() {
+    const start = document.getElementById("startDate").value;
+    const end = document.getElementById("endDate").value;
+
+    if (start && end && start > end) {
+        alert("Start date cannot be after end date.");
+        return;
+    }
+
+    document.querySelector(".filter-card").submit();
+}
+</script>
+{% endblock %}

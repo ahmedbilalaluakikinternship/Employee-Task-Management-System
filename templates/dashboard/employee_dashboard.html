@@ -1,0 +1,383 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Dashboard | ETMS{% endblock %}
+
+{% block content %}
+<div class="employee-dashboard-page">
+
+    <!-- Page Header -->
+    <div class="employee-dash-header">
+        <div>
+            <span class="detail-eyebrow">WORKSPACE OVERVIEW</span>
+            <h2>My Dashboard</h2>
+            <p>Welcome back! Here's an overview of your assigned work.</p>
+        </div>
+
+        <div class="employee-dash-date">
+            <i class="bi bi-calendar3"></i>
+            <span id="employeeCurrentDate"></span>
+        </div>
+    </div>
+
+    <!-- Welcome Banner -->
+    <div class="employee-welcome-banner">
+        <div class="employee-welcome-content">
+            <span class="welcome-label">EMPLOYEE WORKSPACE</span>
+
+            <h3>
+                Hello, {{ request.user.get_full_name|default:request.user.username }}! 👋
+            </h3>
+
+            <p>Stay focused, manage your tasks and keep making progress.</p>
+
+            <a href="{% url 'task_list' %}" class="welcome-action">
+                View My Tasks <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="employee-welcome-illustration">
+            <i class="bi bi-person-workspace"></i>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="employee-stats-grid">
+
+        <div class="employee-stat-card stat-blue">
+            <div class="employee-stat-top">
+                <div class="employee-stat-icon">
+                    <i class="bi bi-list-check"></i>
+                </div>
+                <span class="stat-label">MY TASKS</span>
+            </div>
+            <h3>{{ total_tasks|stringformat:"02d" }}</h3>
+            <p>Total assigned tasks</p>
+        </div>
+
+        <div class="employee-stat-card stat-green">
+            <div class="employee-stat-top">
+                <div class="employee-stat-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <span class="stat-label">COMPLETED</span>
+            </div>
+            <h3>{{ completed_tasks|stringformat:"02d" }}</h3>
+            <p>Tasks completed</p>
+        </div>
+
+        <div class="employee-stat-card stat-orange">
+            <div class="employee-stat-top">
+                <div class="employee-stat-icon">
+                    <i class="bi bi-arrow-repeat"></i>
+                </div>
+                <span class="stat-label">IN PROGRESS</span>
+            </div>
+            <h3>{{ in_progress_tasks|stringformat:"02d" }}</h3>
+            <p>Currently working on</p>
+        </div>
+
+        <div class="employee-stat-card stat-purple">
+            <div class="employee-stat-top">
+                <div class="employee-stat-icon">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <span class="stat-label">PENDING</span>
+            </div>
+            <h3>{{ pending_tasks|stringformat:"02d" }}</h3>
+            <p>Tasks not started</p>
+        </div>
+
+    </div>
+
+    <!-- Main Dashboard Grid -->
+    <div class="employee-dashboard-grid">
+
+        <!-- My Tasks -->
+        <div class="employee-dash-card employee-my-tasks">
+            <div class="employee-dash-card-header">
+                <div>
+                    <h4>My Assigned Tasks</h4>
+                    <p>Tasks assigned to you by admin</p>
+                </div>
+
+                <a href="{% url 'task_list' %}" class="employee-view-all">
+                    View All <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="employee-task-list">
+
+                {% for task in recent_tasks %}
+
+                <div class="employee-task-item">
+                    <div class="employee-task-main">
+
+                        <div class="employee-task-icon task-icon-blue">
+                            <i class="bi bi-list-task"></i>
+                        </div>
+
+                        <div>
+                            <h5>{{ task.title }}</h5>
+                            <span>Project: {{ task.project.project_name }}</span>
+                        </div>
+
+                    </div>
+
+                    <div class="employee-task-meta">
+
+                        <span class="employee-priority priority-{{ task.priority|lower }}">
+                            {{ task.priority }}
+                        </span>
+
+                        <span class="employee-task-status
+                            {% if task.status == 'Completed' %}status-completed
+                            {% elif task.status == 'Pending' %}status-pending
+                            {% else %}status-progress{% endif %}">
+                            {{ task.status }}
+                        </span>
+
+                    </div>
+                </div>
+
+                {% empty %}
+
+                <div class="employee-task-item">
+                    <div class="employee-task-main">
+                        <div>
+                            <h5>No Tasks Assigned</h5>
+                            <span>Your assigned tasks will appear here.</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <!-- Task Progress -->
+        <div class="employee-dash-card employee-progress-card">
+            <div class="employee-dash-card-header">
+                <div>
+                    <h4>My Progress</h4>
+                    <p>Your task completion overview</p>
+                </div>
+            </div>
+
+            <div class="employee-progress-content">
+
+                <div class="employee-progress-circle">
+                    <div class="progress-circle-inner">
+                        <strong>{{ progress_percentage }}%</strong>
+                        <span>Completed</span>
+                    </div>
+                </div>
+
+                <div class="employee-progress-legend">
+
+                    <div>
+                        <span class="legend-dot legend-completed"></span>
+                        <span>Completed</span>
+                        <strong>{{ completed_tasks }}</strong>
+                    </div>
+
+                    <div>
+                        <span class="legend-dot legend-progress"></span>
+                        <span>In Progress</span>
+                        <strong>{{ in_progress_tasks }}</strong>
+                    </div>
+
+                    <div>
+                        <span class="legend-dot legend-pending"></span>
+                        <span>Pending</span>
+                        <strong>{{ pending_tasks }}</strong>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="employee-progress-note">
+                <i class="bi bi-lightbulb"></i>
+                Keep going! Complete your pending tasks to improve your progress.
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Dashboard Grid -->
+    <div class="employee-dashboard-grid employee-bottom-grid">
+
+        <!-- Upcoming Deadlines -->
+        <div class="employee-dash-card">
+            <div class="employee-dash-card-header">
+                <div>
+                    <h4>Upcoming Deadlines</h4>
+                    <p>Keep track of your task deadlines</p>
+                </div>
+
+                <i class="bi bi-calendar-event dashboard-header-icon"></i>
+            </div>
+
+            <div class="employee-deadline-list">
+
+                {% for task in upcoming_tasks %}
+
+                <div class="employee-deadline-item">
+
+                    <div class="deadline-date-box">
+                        <strong>{{ task.deadline|date:"d" }}</strong>
+                        <span>{{ task.deadline|date:"M"|upper }}</span>
+                    </div>
+
+                    <div class="deadline-info">
+                        <h5>{{ task.title }}</h5>
+                        <span>{{ task.project.project_name }}</span>
+                    </div>
+
+                    {% if task.deadline|timeuntil == "0 minutes" %}
+                        <span class="deadline-indicator urgent">Due Today</span>
+                    {% else %}
+                        <span class="deadline-indicator upcoming">Upcoming</span>
+                    {% endif %}
+
+                </div>
+
+                {% empty %}
+
+                <div class="employee-deadline-item">
+                    <div class="deadline-info">
+                        <h5>No Upcoming Deadlines</h5>
+                        <span>You have no pending upcoming deadlines.</span>
+                    </div>
+                </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <!-- My Projects -->
+        <div class="employee-dash-card">
+            <div class="employee-dash-card-header">
+                <div>
+                    <h4>My Projects</h4>
+                    <p>Projects assigned to you</p>
+                </div>
+
+                <a href="{% url 'task_list' %}" class="employee-view-all">
+                    View Tasks <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="employee-project-list">
+
+                {% for project in my_projects %}
+
+                <div class="employee-project-item">
+
+                    <div class="employee-project-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <div class="employee-project-info">
+                        <h5>{{ project.project_name }}</h5>
+
+                        <span>{{ project.status }}</span>
+
+                        <div class="employee-project-progress">
+                            <div class="project-progress-fill"
+                                 style="width: {{ project.progress }}%">
+                            </div>
+                        </div>
+
+                        <small>{{ project.progress }}% completed</small>
+                    </div>
+
+                </div>
+
+                {% empty %}
+
+                <div class="employee-project-item">
+                    <div class="employee-project-info">
+                        <h5>No Projects Assigned</h5>
+                        <span>Your assigned projects will appear here.</span>
+                    </div>
+                </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="employee-dash-card employee-activity-card">
+
+        <div class="employee-dash-card-header">
+            <div>
+                <h4>My Recent Activity</h4>
+                <p>Your recently assigned tasks</p>
+            </div>
+
+            <i class="bi bi-activity dashboard-header-icon"></i>
+        </div>
+
+        <div class="employee-activity-list">
+
+            {% for task in recent_tasks %}
+
+            <div class="employee-activity-item">
+
+                <div class="activity-icon activity-blue">
+                    <i class="bi bi-list-task"></i>
+                </div>
+
+                <div class="activity-info">
+                    <h5>{{ task.title }}</h5>
+
+                    <span>
+                        Assigned to you in {{ task.project.project_name }}
+                    </span>
+                </div>
+
+                <time>{{ task.created_at|timesince }} ago</time>
+
+            </div>
+
+            {% empty %}
+
+            <div class="employee-activity-item">
+                <div class="activity-info">
+                    <h5>No Recent Activity</h5>
+                    <span>Your recent task assignments will appear here.</span>
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const dateElement = document.getElementById("employeeCurrentDate");
+
+    if (dateElement) {
+        dateElement.textContent = new Date().toLocaleDateString("en-IN", {
+            weekday: "short",
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+});
+</script>
+{% endblock %}

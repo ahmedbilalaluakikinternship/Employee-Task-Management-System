@@ -1,0 +1,414 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="task-detail-page">
+
+    <!-- Page Header -->
+    <div class="task-detail-header">
+        <div>
+            <span class="detail-eyebrow">TASK MANAGEMENT</span>
+            <h2>Task Details</h2>
+            <p>View complete information and progress of this task.</p>
+        </div>
+
+        <div class="task-detail-header-actions">
+            <a href="{% url 'task_list' %}" class="task-detail-back-btn">
+                <i class="bi bi-arrow-left"></i> Back to Tasks
+            </a>
+
+            {% if request.user.is_staff %}
+            <a href="{% url 'task_edit' task.pk %}" class="task-detail-edit-btn">
+                <i class="bi bi-pencil-square"></i> Edit Task
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Task Main Overview -->
+    <div class="task-detail-main-card">
+
+        <div class="task-detail-main-top">
+            <div class="task-detail-title-area">
+                <span class="task-detail-code">TASK #TSK-{{ task.pk|stringformat:"03d" }}</span>
+
+                <h3>{{ task.title }}</h3>
+
+                <p>{{ task.description|default:"No description provided."|linebreaksbr }}</p>
+            </div>
+
+            <span class="task-status {{ task.status|slugify }}">
+                <span class="status-dot"></span>
+                {{ task.status }}
+            </span>
+        </div>
+
+        <!-- Current Task Status -->
+        <div class="task-detail-progress-section">
+            <div class="task-detail-progress-heading">
+                <span>Task Status</span>
+                <strong>{{ task.status }}</strong>
+            </div>
+
+            <div class="task-detail-progress-footer">
+                <span>Current task status</span>
+                <span>Last updated: {{ task.updated_at|date:"d M Y" }}</span>
+            </div>
+        </div>
+
+        <!-- Employee Task Status Update -->
+        {% if not request.user.is_staff and task.status != 'Submitted' and task.status != 'Completed' %}
+
+        <div class="task-detail-progress-section">
+            <div class="task-detail-progress-heading">
+                <span>Update Your Task</span>
+                <strong>{{ task.status }}</strong>
+            </div>
+
+            <form method="POST" action="{% url 'update_task_status' task.pk %}">
+                {% csrf_token %}
+
+                <button type="submit" class="task-detail-edit-btn">
+                    <i class="bi bi-arrow-repeat"></i>
+
+                    {% if task.status == 'Pending' %}
+                        Start Task
+                    {% elif task.status == 'In Progress' %}
+                        Submit Task
+                    {% elif task.status == 'Revision Required' %}
+                        Start Revision
+                    {% endif %}
+                </button>
+            </form>
+        </div>
+
+        {% endif %}
+
+        <!-- Employee Admin Feedback Display -->
+        {% if not request.user.is_staff and task.status == 'Revision Required' and task.admin_feedback %}
+
+        <div class="task-detail-progress-section">
+            <div class="task-detail-progress-heading">
+                <span>
+                    <i class="bi bi-chat-left-text"></i>
+                    Admin Feedback
+                </span>
+                <strong>Revision Required</strong>
+            </div>
+
+            <div class="task-detail-description">
+                <p>{{ task.admin_feedback|linebreaksbr }}</p>
+            </div>
+        </div>
+
+        {% endif %}
+
+        <!-- Admin Task Review -->
+        {% if request.user.is_staff and task.status == 'Submitted' %}
+
+        <div class="task-detail-progress-section">
+
+            <div class="task-detail-progress-heading">
+                <span>Review Submitted Task</span>
+                <strong>Awaiting Approval</strong>
+            </div>
+
+            <!-- Approve Task -->
+            <form method="POST" action="{% url 'approve_task' task.pk %}">
+                {% csrf_token %}
+
+                <button type="submit" class="task-detail-edit-btn">
+                    <i class="bi bi-check-circle"></i>
+                    Approve Task
+                </button>
+            </form>
+
+            <!-- Request Revision With Feedback -->
+            <form method="POST" action="{% url 'request_task_revision' task.pk %}">
+                {% csrf_token %}
+
+                <div class="mt-3 mb-3">
+                    <label for="admin_feedback" class="form-label">
+                        <strong>Revision Feedback / Instructions</strong>
+                    </label>
+
+                    <textarea
+                        name="admin_feedback"
+                        id="admin_feedback"
+                        class="form-control"
+                        rows="4"
+                        placeholder="Explain what changes are required in this task..."
+                        required
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="task-detail-back-btn">
+                    <i class="bi bi-arrow-repeat"></i>
+                    Request Revision
+                </button>
+            </form>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Task Information Cards -->
+    <div class="task-detail-info-grid">
+
+        <div class="task-info-card">
+            <div class="task-info-icon blue">
+                <i class="bi bi-flag"></i>
+            </div>
+            <div>
+                <span>Priority</span>
+                <strong class="task-priority {{ task.priority|lower }}">
+                    {{ task.priority }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="task-info-card">
+            <div class="task-info-icon green">
+                <i class="bi bi-calendar-event"></i>
+            </div>
+            <div>
+                <span>Created Date</span>
+                <strong>{{ task.created_at|date:"d M Y" }}</strong>
+            </div>
+        </div>
+
+        <div class="task-info-card">
+            <div class="task-info-icon orange">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <div>
+                <span>Due Date</span>
+                <strong>{{ task.deadline|date:"d M Y" }}</strong>
+            </div>
+        </div>
+
+        <div class="task-info-card">
+            <div class="task-info-icon purple">
+                <i class="bi bi-clock"></i>
+            </div>
+            <div>
+                <span>Last Updated</span>
+                <strong>{{ task.updated_at|date:"d M Y" }}</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="task-detail-content-grid">
+
+        <!-- Left Column -->
+        <div class="task-detail-left-column">
+
+            <!-- Description -->
+            <div class="task-detail-panel">
+                <div class="task-detail-panel-header">
+                    <div class="task-panel-heading-icon">
+                        <i class="bi bi-file-text"></i>
+                    </div>
+                    <div>
+                        <h4>Task Description</h4>
+                        <p>Detailed information about this task</p>
+                    </div>
+                </div>
+
+                <div class="task-detail-description">
+                    <p>
+                        {{ task.description|default:"No description provided."|linebreaksbr }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Project Information -->
+            <div class="task-detail-panel">
+                <div class="task-detail-panel-header">
+                    <div class="task-panel-heading-icon">
+                        <i class="bi bi-kanban"></i>
+                    </div>
+                    <div>
+                        <h4>Project Information</h4>
+                        <p>Project associated with this task</p>
+                    </div>
+                </div>
+
+                <div class="task-project-detail-box">
+                    <div class="task-project-detail-icon">
+                        <i class="bi bi-window-stack"></i>
+                    </div>
+
+                    <div class="task-project-detail-info">
+                        <h5>{{ task.project.project_name }}</h5>
+                        <span>PRJ-{{ task.project.pk|stringformat:"03d" }}</span>
+                    </div>
+
+                    <span class="task-project-active">
+                        {{ task.project.status }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Task Activity -->
+            <div class="task-detail-panel">
+                <div class="task-detail-panel-header">
+                    <div class="task-panel-heading-icon">
+                        <i class="bi bi-activity"></i>
+                    </div>
+                    <div>
+                        <h4>Task Activity</h4>
+                        <p>Available task timestamps</p>
+                    </div>
+                </div>
+
+                <div class="task-activity-timeline">
+
+                    <div class="task-activity-item">
+                        <div class="task-activity-marker blue"></div>
+                        <div class="task-activity-content">
+                            <h5>Task Created</h5>
+                            <p>
+                                Task was created by
+                                {{ task.assigned_by.get_full_name|default:task.assigned_by.username }}.
+                            </p>
+                            <span>{{ task.created_at|date:"d M Y · h:i A" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="task-activity-item">
+                        <div class="task-activity-marker green"></div>
+                        <div class="task-activity-content">
+                            <h5>Last Updated</h5>
+                            <p>Task information was last updated.</p>
+                            <span>{{ task.updated_at|date:"d M Y · h:i A" }}</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column -->
+        <div class="task-detail-right-column">
+
+            <!-- Assignee -->
+            <div class="task-detail-panel">
+                <div class="task-detail-panel-header">
+                    <div class="task-panel-heading-icon">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <div>
+                        <h4>Assigned To</h4>
+                        <p>Employee responsible for this task</p>
+                    </div>
+                </div>
+
+                <div class="task-assignee-detail">
+                    <div class="task-assignee-avatar">
+                        {{ task.assigned_to.user.first_name|first|upper }}{{ task.assigned_to.user.last_name|first|upper }}
+                    </div>
+                    <div>
+                        <h5>
+                            {{ task.assigned_to.user.get_full_name|default:task.assigned_to.user.username }}
+                        </h5>
+                        <span>{{ task.assigned_to.designation }}</span>
+                    </div>
+                </div>
+
+                <div class="task-detail-divider"></div>
+
+                <div class="task-detail-meta-row">
+                    <span>Employee ID</span>
+                    <strong>{{ task.assigned_to.employee_id }}</strong>
+                </div>
+
+                <div class="task-detail-meta-row">
+                    <span>Department</span>
+                    <strong>{{ task.assigned_to.department }}</strong>
+                </div>
+
+                <div class="task-detail-meta-row">
+                    <span>Email</span>
+                    <strong>{{ task.assigned_to.user.email|default:"Not provided" }}</strong>
+                </div>
+            </div>
+
+            <!-- Task Dates -->
+            <div class="task-detail-panel">
+                <div class="task-detail-panel-header">
+                    <div class="task-panel-heading-icon">
+                        <i class="bi bi-calendar3"></i>
+                    </div>
+                    <div>
+                        <h4>Task Schedule</h4>
+                        <p>Important task dates</p>
+                    </div>
+                </div>
+
+                <div class="task-schedule-item">
+                    <div class="task-schedule-icon">
+                        <i class="bi bi-play-circle"></i>
+                    </div>
+                    <div>
+                        <span>Created On</span>
+                        <strong>{{ task.created_at|date:"d F Y" }}</strong>
+                    </div>
+                </div>
+
+                <div class="task-schedule-item">
+                    <div class="task-schedule-icon deadline">
+                        <i class="bi bi-flag"></i>
+                    </div>
+                    <div>
+                        <span>Deadline</span>
+                        <strong>{{ task.deadline|date:"d F Y" }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Summary -->
+            <div class="task-detail-panel">
+                <div class="task-detail-panel-header">
+                    <div class="task-panel-heading-icon">
+                        <i class="bi bi-clipboard-data"></i>
+                    </div>
+                    <div>
+                        <h4>Task Summary</h4>
+                        <p>Quick task information</p>
+                    </div>
+                </div>
+
+                <div class="task-detail-meta-row">
+                    <span>Task ID</span>
+                    <strong>TSK-{{ task.pk|stringformat:"03d" }}</strong>
+                </div>
+
+                <div class="task-detail-meta-row">
+                    <span>Created By</span>
+                    <strong>
+                        {{ task.assigned_by.get_full_name|default:task.assigned_by.username }}
+                    </strong>
+                </div>
+
+                <div class="task-detail-meta-row">
+                    <span>Created On</span>
+                    <strong>{{ task.created_at|date:"d M Y" }}</strong>
+                </div>
+
+                <div class="task-detail-meta-row">
+                    <span>Last Updated</span>
+                    <strong>{{ task.updated_at|date:"d M Y" }}</strong>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

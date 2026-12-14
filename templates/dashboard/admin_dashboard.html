@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard | ETMS{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <h3>Admin Dashboard</h3>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mt-2">
+
+    <div class="col-md-6 col-xl-3">
+        <div class="summary-card">
+            <p>Total Employees</p>
+            <h3>{{ total_employees|stringformat:"02d" }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="summary-card">
+            <p>Total Projects</p>
+            <h3>{{ total_projects|stringformat:"02d" }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="summary-card">
+            <p>Total Tasks</p>
+            <h3>{{ total_tasks|stringformat:"02d" }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="summary-card">
+            <p>Pending Tasks</p>
+            <h3>{{ pending_tasks|stringformat:"02d" }}</h3>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Dashboard Details -->
+<div class="row g-3 mt-2">
+
+    <!-- Task Summary -->
+    <div class="col-lg-6">
+        <div class="dashboard-card">
+
+            <h5>Task Summary</h5>
+
+            <div class="summary-row">
+                <span>
+                    <span class="status-dot completed"></span>
+                    Completed
+                </span>
+                <strong>{{ completed_tasks|stringformat:"02d" }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>
+                    <span class="status-dot in-progress"></span>
+                    In Progress
+                </span>
+                <strong>{{ in_progress_tasks|stringformat:"02d" }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>
+                    <span class="status-dot pending"></span>
+                    Pending
+                </span>
+                <strong>{{ pending_tasks|stringformat:"02d" }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Submitted</span>
+                <strong>{{ submitted_tasks|stringformat:"02d" }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Revision Required</span>
+                <strong>{{ revision_tasks|stringformat:"02d" }}</strong>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- Recent Activities -->
+    <div class="col-lg-6">
+        <div class="dashboard-card">
+
+            <h5>Recent Activities</h5>
+
+            {% for task in recent_tasks %}
+
+            <div class="activity-row">
+                <span>
+                    Task "{{ task.title }}" assigned to
+                    {{ task.assigned_to.user.get_full_name|default:task.assigned_to.user.username }}
+                </span>
+
+                <small>{{ task.created_at|timesince }} ago</small>
+            </div>
+
+            {% empty %}
+
+            <div class="activity-row">
+                <span>No recent tasks available.</span>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

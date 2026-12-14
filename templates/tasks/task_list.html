@@ -1,0 +1,723 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="task-list-page">
+
+    <!-- PAGE HEADER -->
+    <div class="task-page-header">
+        <div>
+            <span class="detail-eyebrow">WORKSPACE MANAGEMENT</span>
+            <h2>Task Management</h2>
+            <p>Organize, monitor and manage all your team tasks.</p>
+        </div>
+
+        {% if request.user.is_staff %}
+        <a href="{% url 'task_add' %}" class="task-add-btn">
+            <i class="bi bi-plus-lg"></i>
+            Create New Task
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="task-summary-grid">
+
+        <div class="task-summary-card">
+            <div class="task-summary-icon blue">
+                <i class="bi bi-list-task"></i>
+            </div>
+            <div>
+                <span>Total Tasks</span>
+                <h3>{{ total_tasks }}</h3>
+                <small>All assigned tasks</small>
+            </div>
+        </div>
+
+        <div class="task-summary-card">
+            <div class="task-summary-icon green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div>
+                <span>Completed</span>
+                <h3>{{ completed_tasks }}</h3>
+                <small>Successfully completed</small>
+            </div>
+        </div>
+
+        <div class="task-summary-card">
+            <div class="task-summary-icon orange">
+                <i class="bi bi-arrow-repeat"></i>
+            </div>
+            <div>
+                <span>In Progress</span>
+                <h3>{{ in_progress_tasks }}</h3>
+                <small>Currently working</small>
+            </div>
+        </div>
+
+        <div class="task-summary-card">
+            <div class="task-summary-icon purple">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+                <span>Pending</span>
+                <h3>{{ pending_tasks }}</h3>
+                <small>Yet to be started</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TASK DIRECTORY -->
+    <div class="task-directory-card">
+
+        <div class="task-directory-header">
+            <div>
+                <h5>All Tasks</h5>
+                <p>Manage and track your project tasks.</p>
+            </div>
+
+            <span class="task-total-badge">
+                <i class="bi bi-clipboard-check"></i>
+                {{ total_tasks }} Tasks
+            </span>
+        </div>
+
+        <!-- SEARCH AND FILTERS -->
+        <form method="GET" action="{% url 'task_list' %}"
+              class="task-toolbar">
+
+            <div class="task-search-box">
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="text"
+                    name="search"
+                    id="taskSearch"
+                    value="{{ search_query }}"
+                    placeholder="Search by task, employee or project..."
+                >
+
+                {% if search_query %}
+                <a href="{% url 'task_list' %}"
+                   class="task-clear-search"
+                   aria-label="Clear search">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="task-filter-group">
+
+                <select name="status" id="taskStatusFilter"
+                        class="form-select">
+                    <option value="">All Status</option>
+
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <select name="priority" id="taskPriorityFilter"
+                        class="form-select">
+                    <option value="">All Priorities</option>
+
+                    {% for value, label in priority_choices %}
+                    <option value="{{ value }}"
+                        {% if selected_priority == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <select name="project" id="taskProjectFilter"
+                        class="form-select">
+                    <option value="">All Projects</option>
+
+                    {% for project in projects %}
+                    <option value="{{ project.pk }}"
+                        {% if selected_project == project.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ project.project_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="task-filter-btn">
+                    <i class="bi bi-funnel"></i>
+                    Apply
+                </button>
+
+                <a href="{% url 'task_list' %}"
+                   class="task-reset-btn">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Reset
+                </a>
+
+            </div>
+        </form>
+
+        <!-- TABLE META -->
+        <div class="task-table-meta">
+            <span>
+                Showing
+                <strong>{{ page_obj.start_index|default:0 }}–{{ page_obj.end_index|default:0 }}</strong>
+                of
+                <strong>{{ page_obj.paginator.count }}</strong>
+                filtered tasks
+            </span>
+
+            <span class="task-live-indicator">
+                <span></span> Task Directory
+            </span>
+        </div>
+
+        <!-- TASK TABLE -->
+        <div class="task-table-wrapper">
+            <table class="table task-table">
+
+                <thead>
+                    <tr>
+                        <th>Task Details</th>
+                        <th>Project</th>
+                        <th>Assigned To</th>
+                        <th>Priority</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="taskTableBody">
+
+                    {% for task in tasks %}
+                    <tr class="task-row"
+                        data-status="{{ task.status|slugify }}"
+                        data-priority="{{ task.priority|lower }}">
+
+                        <td>
+                            <div class="task-name-cell">
+                                <strong>{{ task.title }}</strong>
+                                <span>TASK-{{ task.pk|stringformat:"03d" }}</span>
+                            </div>
+                        </td>
+
+                        <td>{{ task.project.project_name }}</td>
+
+                        <td>
+                            <div class="task-assignee">
+                                <div class="task-avatar">
+                                    {{ task.assigned_to.user.first_name|first|upper }}{{ task.assigned_to.user.last_name|first|upper }}
+                                </div>
+
+                                {{ task.assigned_to.user.get_full_name|default:task.assigned_to.user.username }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="task-priority {{ task.priority|lower }}">
+                                {{ task.priority }}
+                            </span>
+                        </td>
+
+                        <td>{{ task.deadline|date:"d M Y" }}</td>
+
+                        <td>
+                            <span class="task-status {{ task.status|slugify }}">
+                                {{ task.status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="task-actions">
+
+                                <a href="{% url 'task_detail' task.pk %}"
+                                   class="view-task" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                {% if request.user.is_staff %}
+                                <a href="{% url 'task_edit' task.pk %}"
+                                   class="edit-task" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <button type="button"
+                                        class="delete-task"
+                                        title="Delete"
+                                        data-delete-url="{% url 'task_delete' task.pk %}">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                                {% endif %}
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr class="task-no-records">
+                        <td colspan="7" class="text-center py-4">
+                            <i class="bi bi-clipboard-x"></i>
+                            <p class="mb-0 mt-2">No tasks found.</p>
+                            <small>Try changing your search or filter criteria.</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGINATION -->
+        {% if page_obj.paginator.num_pages > 1 %}
+        <div class="task-pagination">
+
+            <div class="task-pagination-info">
+                Page <strong>{{ page_obj.number }}</strong>
+                of <strong>{{ page_obj.paginator.num_pages }}</strong>
+            </div>
+
+            <div class="task-pagination-controls">
+
+                {% if page_obj.has_previous %}
+                <a href="?{{ request.GET.urlencode }}&page=1"
+                   class="task-page-link"
+                   title="First page">
+                    <i class="bi bi-chevron-double-left"></i>
+                </a>
+
+                <a href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}"
+                   class="task-page-link">
+                    <i class="bi bi-chevron-left"></i>
+                    Previous
+                </a>
+                {% else %}
+                <span class="task-page-link disabled">
+                    <i class="bi bi-chevron-left"></i>
+                    Previous
+                </span>
+                {% endif %}
+
+                <span class="task-page-current">
+                    {{ page_obj.number }}
+                </span>
+
+                {% if page_obj.has_next %}
+                <a href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}"
+                   class="task-page-link">
+                    Next
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a href="?{{ request.GET.urlencode }}&page={{ page_obj.paginator.num_pages }}"
+                   class="task-page-link"
+                   title="Last page">
+                    <i class="bi bi-chevron-double-right"></i>
+                </a>
+                {% else %}
+                <span class="task-page-link disabled">
+                    Next
+                    <i class="bi bi-chevron-right"></i>
+                </span>
+                {% endif %}
+
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div class="task-delete-modal-overlay"
+     id="taskDeleteModal"
+     aria-hidden="true">
+
+    <div class="task-delete-modal">
+
+        <div class="task-delete-modal-icon">
+            <i class="bi bi-trash3"></i>
+        </div>
+
+        <h4>Delete Task?</h4>
+
+        <p>
+            Are you sure you want to delete
+            <strong id="deleteTaskName">this task</strong>?
+            This action cannot be undone.
+        </p>
+
+        <div class="task-delete-modal-actions">
+
+            <button type="button" id="cancelTaskDelete">
+                Cancel
+            </button>
+
+            <form id="taskDeleteForm" method="POST">
+                {% csrf_token %}
+
+                <button type="submit" id="confirmTaskDelete">
+                    <i class="bi bi-trash3"></i>
+                    Delete Task
+                </button>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // DELETE MODAL ELEMENTS
+    const taskTableBody = document.getElementById("taskTableBody");
+    const modal = document.getElementById("taskDeleteModal");
+    const deleteTaskName = document.getElementById("deleteTaskName");
+    const cancelDelete = document.getElementById("cancelTaskDelete");
+    const confirmDelete = document.getElementById("confirmTaskDelete");
+    const deleteForm = document.getElementById("taskDeleteForm");
+
+    if (!taskTableBody || !modal) return;
+
+    // OPEN DELETE MODAL
+    taskTableBody.addEventListener("click", function (event) {
+
+        const deleteButton = event.target.closest(".delete-task");
+
+        if (!deleteButton) return;
+
+        const selectedTaskRow = deleteButton.closest(".task-row");
+
+        deleteForm.action = deleteButton.dataset.deleteUrl;
+
+        const taskName = selectedTaskRow.querySelector(
+            ".task-name-cell strong"
+        ).textContent.trim();
+
+        deleteTaskName.textContent = taskName;
+
+        modal.classList.add("show");
+        modal.setAttribute("aria-hidden", "false");
+
+        confirmDelete.focus();
+    });
+
+    // CLOSE DELETE MODAL
+    function closeDeleteModal() {
+
+        modal.classList.remove("show");
+        modal.setAttribute("aria-hidden", "true");
+
+        confirmDelete.disabled = false;
+    }
+
+    cancelDelete.addEventListener("click", closeDeleteModal);
+
+    // CLOSE ON BACKDROP CLICK
+    modal.addEventListener("click", function (event) {
+
+        if (event.target === modal) {
+            closeDeleteModal();
+        }
+
+    });
+
+    // CLOSE USING ESCAPE
+    document.addEventListener("keydown", function (event) {
+
+        if (
+            event.key === "Escape" &&
+            modal.classList.contains("show")
+        ) {
+            closeDeleteModal();
+        }
+
+    });
+
+    // PREVENT MULTIPLE DELETE SUBMISSIONS
+    deleteForm.addEventListener("submit", function () {
+        confirmDelete.disabled = true;
+        confirmDelete.innerHTML =
+            '<i class="bi bi-hourglass-split"></i> Deleting...';
+    });
+
+});
+</script>
+{% endblock %}
+
+
+{% block extra_css %}
+<style>
+
+/* TASK DELETE MODAL */
+
+.task-delete-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 29, 51, 0.55);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.task-delete-modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.task-delete-modal {
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    background: #fff;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    transform: translateY(20px) scale(0.96);
+    transition: transform 0.3s ease;
+}
+
+.task-delete-modal-overlay.show .task-delete-modal {
+    transform: translateY(0) scale(1);
+}
+
+.task-delete-modal-icon {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    color: #dc4c4c;
+    background: #fff0f0;
+    border-radius: 50%;
+    font-size: 25px;
+}
+
+.task-delete-modal h4 {
+    color: #20334f;
+    font-size: 20px;
+    font-weight: 750;
+    margin-bottom: 10px;
+}
+
+.task-delete-modal p {
+    color: #8290a3;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.task-delete-modal p strong {
+    color: #344761;
+}
+
+.task-delete-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.task-delete-modal-actions button {
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+#cancelTaskDelete {
+    color: #40516a;
+    background: #f1f4f8;
+    border: 1px solid #e3e8ef;
+}
+
+#cancelTaskDelete:hover {
+    background: #e6ebf2;
+}
+
+#confirmTaskDelete {
+    color: #fff;
+    background: #dc4c4c;
+    border: 1px solid #dc4c4c;
+}
+
+#confirmTaskDelete:hover {
+    background: #c93838;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(220, 76, 76, 0.2);
+}
+
+#confirmTaskDelete:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* SEARCH CLEAR BUTTON */
+
+.task-clear-search {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+/* FILTER BUTTONS */
+
+.task-filter-btn,
+.task-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.task-filter-btn {
+    color: #fff;
+    background: #203b63;
+    border: 1px solid #203b63;
+}
+
+.task-filter-btn:hover {
+    background: #162c4b;
+    transform: translateY(-2px);
+}
+
+.task-reset-btn {
+    color: #40516a;
+    background: #f1f4f8;
+    border: 1px solid #e3e8ef;
+}
+
+.task-reset-btn:hover {
+    background: #e6ebf2;
+    color: #20334f;
+}
+
+/* PAGINATION */
+
+.task-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 20px 22px;
+    border-top: 1px solid #edf0f5;
+}
+
+.task-pagination-info {
+    color: #8290a3;
+    font-size: 12px;
+}
+
+.task-pagination-info strong {
+    color: #20334f;
+}
+
+.task-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.task-page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 35px;
+    padding: 7px 12px;
+    color: #40516a;
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.task-page-link:hover {
+    color: #fff;
+    background: #203b63;
+    border-color: #203b63;
+}
+
+.task-page-link.disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.task-page-current {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 35px;
+    height: 35px;
+    padding: 0 10px;
+    color: #fff;
+    background: #203b63;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+
+    .task-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .task-pagination-controls {
+        flex-wrap: wrap;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .task-delete-modal {
+        padding: 23px 18px;
+    }
+
+    .task-delete-modal-actions button {
+        flex: 1;
+        padding: 11px 10px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .task-delete-modal-overlay,
+    .task-delete-modal,
+    .task-delete-modal-actions button {
+        transition: none !important;
+    }
+
+}
+
+</style>
+{% endblock %}

@@ -1,0 +1,31 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+employee_task_env/
+venv/
+env/
+
+# Git
+.git/
+.gitignore
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Local development files
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Backup files
+db_backup_before_docker.sqlite3
+
+# OS files
+.DS_Store
+Thumbs.db

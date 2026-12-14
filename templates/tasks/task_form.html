@@ -1,0 +1,184 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="task-form-page">
+
+    <!-- Page Header -->
+    <div class="task-form-header">
+        <div>
+            <span class="detail-eyebrow">WORKSPACE MANAGEMENT</span>
+            <h2>{{ page_title|default:"Create New Task" }}</h2>
+            <p>Assign tasks, set priorities and manage deadlines.</p>
+        </div>
+
+        <a href="{% url 'task_list' %}" class="task-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Tasks
+        </a>
+    </div>
+
+    <!-- Task Form Card -->
+    <div class="task-form-card">
+
+        <div class="task-form-card-header">
+            <div class="task-form-heading-icon">
+                <i class="bi bi-clipboard-plus"></i>
+            </div>
+            <div>
+                <h5>Task Information</h5>
+                <p>Fill in the details below to create a new task.</p>
+            </div>
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <!-- Form Errors -->
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- Basic Information -->
+            <div class="task-form-section">
+
+                <div class="task-section-heading">
+                    <i class="bi bi-info-circle"></i>
+                    <h6>Basic Information</h6>
+                </div>
+
+                <div class="task-form-grid">
+
+                    <!-- Task Name -->
+                    <div class="task-field full-width">
+                        <label for="{{ form.title.id_for_label }}">
+                            Task Name <span>*</span>
+                        </label>
+
+                        {{ form.title }}
+
+                        {% for error in form.title.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Task Description -->
+                    <div class="task-field full-width">
+                        <label for="{{ form.description.id_for_label }}">
+                            Task Description
+                        </label>
+
+                        {{ form.description }}
+
+                        {% for error in form.description.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Project -->
+                    <div class="task-field">
+                        <label for="{{ form.project.id_for_label }}">
+                            Project <span>*</span>
+                        </label>
+
+                        {{ form.project }}
+
+                        {% for error in form.project.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Assign Employee -->
+                    <div class="task-field">
+                        <label for="{{ form.assigned_to.id_for_label }}">
+                            Assign To <span>*</span>
+                        </label>
+
+                        {{ form.assigned_to }}
+
+                        {% for error in form.assigned_to.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Task Scheduling -->
+            <div class="task-form-section">
+
+                <div class="task-section-heading">
+                    <i class="bi bi-calendar-check"></i>
+                    <h6>Task Scheduling</h6>
+                </div>
+
+                <div class="task-form-grid">
+
+                    <!-- Due Date -->
+                    <div class="task-field">
+                        <label for="{{ form.deadline.id_for_label }}">
+                            Due Date <span>*</span>
+                        </label>
+
+                        {{ form.deadline }}
+
+                        {% for error in form.deadline.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Priority -->
+                    <div class="task-field">
+                        <label for="{{ form.priority.id_for_label }}">
+                            Priority <span>*</span>
+                        </label>
+
+                        {{ form.priority }}
+
+                        {% for error in form.priority.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Status -->
+                    <div class="task-field">
+                        <label for="{{ form.status.id_for_label }}">
+                            Task Status
+                        </label>
+
+                        {{ form.status }}
+
+                        {% for error in form.status.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="task-form-footer">
+
+                <a href="{% url 'task_list' %}" class="task-cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="reset" class="task-reset-btn">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Reset
+                </button>
+
+                <button type="submit" class="task-submit-btn">
+                    <i class="bi bi-plus-lg"></i>
+                    {% if task %}Update Task{% else %}Create Task{% endif %}
+                </button>
+
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,206 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="employee-form-page">
+
+    <div class="employee-header form-page-header">
+        <div>
+            <span class="detail-eyebrow">EMPLOYEE MANAGEMENT</span>
+            <h3>{{ page_title|default:"Add Employee" }}</h3>
+            <p>Manage employee information and organization details.</p>
+        </div>
+
+        <a href="{% url 'employee_list' %}" class="btn btn-light cancel-btn">
+            <i class="bi bi-arrow-left"></i> Back to Employees
+        </a>
+    </div>
+
+    <div class="employee-form-card modern-employee-form-card">
+
+        <div class="form-card-heading">
+            <div class="form-heading-icon">
+                <i class="bi bi-person-plus"></i>
+            </div>
+            <div>
+                <h4>Employee Information</h4>
+                <p>Fill in the details below to manage an employee profile.</p>
+            </div>
+        </div>
+
+        <form method="POST"
+         action="{% if is_edit %}{% url 'employee_edit' employee.pk %}{% else %}{% url 'employee_add' %}{% endif %}"
+         id="employeeForm">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="alert alert-danger">
+                    Please correct the errors below.
+                </div>
+            {% endif %}
+
+            <!-- Personal Information -->
+            <div class="modern-form-section">
+
+                <div class="form-section-heading">
+                    <div class="form-section-icon">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <div>
+                        <h5>Personal Information</h5>
+                        <p>Basic personal and contact details</p>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6 animated-form-field">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="first_name"
+                               class="form-control"
+                               value="{{ form.first_name.value|default:'' }}"
+                               placeholder="Enter first name" required>
+                        {{ form.first_name.errors }}
+                    </div>
+
+                    <div class="col-md-6 animated-form-field">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name"
+                               class="form-control"
+                               value="{{ form.last_name.value|default:'' }}"
+                               placeholder="Enter last name">
+                        {{ form.last_name.errors }}
+                    </div>
+
+                    <div class="col-md-6 animated-form-field">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email"
+                               class="form-control"
+                               value="{{ form.email.value|default:'' }}"
+                               placeholder="Enter email address" required>
+                        {{ form.email.errors }}
+                    </div>
+
+                    <div class="col-md-6 animated-form-field">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" name="phone"
+                               class="form-control"
+                               value="{{ form.phone.value|default:'' }}"
+                               placeholder="Enter phone number"
+                               maxlength="15" required>
+                        {{ form.phone.errors }}
+                    </div>
+
+                    <div class="col-md-6 animated-form-field">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username"
+                               class="form-control"
+                               value="{{ form.username.value|default:'' }}"
+                               placeholder="Create login username" required>
+                        {{ form.username.errors }}
+                    </div>
+
+                    {% if not is_edit %}
+                        <div class="col-md-6 animated-form-field">
+                     <label class="form-label">Password</label>
+                     <input type="password" name="password"
+                     class="form-control"
+                      placeholder="Create login password" required>
+                     {{ form.password.errors }}
+                     </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <hr class="form-divider modern-form-divider">
+
+            <!-- Professional Information -->
+            <div class="modern-form-section">
+
+                <div class="form-section-heading">
+                    <div class="form-section-icon">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <div>
+                        <h5>Professional Information</h5>
+                        <p>Official employee and job details</p>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6 animated-form-field">
+                        <label class="form-label">Employee ID</label>
+                        <input type="text" name="employee_id"
+                               class="form-control"
+                               value="{{ form.employee_id.value|default:'' }}"
+                               placeholder="Example: EMP005" required>
+                        {{ form.employee_id.errors }}
+                    </div>
+
+                    <div class="col-md-6 animated-form-field">
+                        <label class="form-label">Department</label>
+                        <select name="department" class="form-select" required>
+                            <option value="">Select Department</option>
+                            {% for department in departments %}
+                                <option value="{{ department }}"
+                                    {% if form.department.value == department %}selected{% endif %}>
+                                    {{ department }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {{ form.department.errors }}
+                    </div>
+
+                    <div class="col-md-6 animated-form-field">
+                        <label class="form-label">Designation</label>
+                        <input type="text" name="designation"
+                               class="form-control"
+                               value="{{ form.designation.value|default:'' }}"
+                               placeholder="Enter designation" required>
+                        {{ form.designation.errors }}
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="modern-form-actions">
+
+                <a href="{% url 'employee_list' %}"
+                   class="btn btn-light cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary save-btn animated-save-btn">
+                    <i class="bi bi-check-circle"></i>
+                    <span>{% if is_edit %}Update Employee{% else %}Save Employee{% endif %}</span>
+                </button>
+
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const employeeForm = document.getElementById("employeeForm");
+
+    employeeForm.addEventListener("submit", function () {
+        const saveButton = employeeForm.querySelector(".animated-save-btn");
+
+        if (employeeForm.checkValidity()) {
+            saveButton.classList.add("is-loading");
+            saveButton.innerHTML = `
+                <span class="form-loading-spinner"></span>
+                <span>Saving...</span>
+            `;
+        }
+    });
+</script>
+{% endblock %}

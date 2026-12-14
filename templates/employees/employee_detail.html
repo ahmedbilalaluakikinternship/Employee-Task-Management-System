@@ -1,0 +1,186 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="employee-detail-page">
+
+    <!-- Page Header -->
+    <div class="employee-header detail-page-header">
+        <div>
+            <span class="detail-eyebrow">EMPLOYEE MANAGEMENT</span>
+            <h3>Employee Details</h3>
+            <p>View complete employee information.</p>
+        </div>
+
+        <a href="{% url 'employee_list' %}"
+           class="btn btn-light cancel-btn detail-back-btn">
+            <i class="bi bi-arrow-left"></i> Back to Employees
+        </a>
+    </div>
+
+    <!-- Profile Card -->
+    <div class="employee-detail-card modern-detail-card">
+
+        <div class="employee-profile-header modern-profile-header">
+
+            <div class="profile-avatar-wrapper">
+                <div class="employee-profile-avatar animated-avatar">
+                    {{ employee.user.first_name|first|upper }}{{ employee.user.last_name|first|upper }}
+                </div>
+                <span class="avatar-online-dot"></span>
+            </div>
+
+            <div class="profile-main-info">
+                <span class="profile-label">EMPLOYEE PROFILE</span>
+
+                <h4>
+                    {{ employee.user.first_name }}
+                    {{ employee.user.last_name }}
+                </h4>
+
+                <p>
+                    <i class="bi bi-briefcase"></i>
+                    {{ employee.designation }}
+                </p>
+
+                {% if employee.user.is_active %}
+                    <span class="employee-status active">
+                        <span class="status-pulse"></span>
+                        Active
+                    </span>
+                {% else %}
+                    <span class="employee-status inactive">
+                        Inactive
+                    </span>
+                {% endif %}
+            </div>
+
+            <div class="profile-id">
+                <span>EMPLOYEE ID</span>
+                <strong>{{ employee.employee_id }}</strong>
+            </div>
+
+        </div>
+
+        <hr class="form-divider">
+
+        <!-- Personal Information -->
+        <div class="detail-section">
+
+            <div class="detail-section-heading">
+                <div class="detail-section-icon">
+                    <i class="bi bi-person"></i>
+                </div>
+
+                <div>
+                    <h5>Personal Information</h5>
+                    <p>Employee's personal contact details</p>
+                </div>
+            </div>
+
+            <div class="detail-grid animated-detail-grid">
+
+                <div class="detail-item modern-detail-item">
+                    <label>First Name</label>
+                    <p>{{ employee.user.first_name }}</p>
+                </div>
+
+                <div class="detail-item modern-detail-item">
+                    <label>Last Name</label>
+                    <p>{{ employee.user.last_name|default:"Not provided" }}</p>
+                </div>
+
+                <div class="detail-item modern-detail-item">
+                    <label>Email Address</label>
+                    <p>
+                        <i class="bi bi-envelope detail-value-icon"></i>
+                        {{ employee.user.email }}
+                    </p>
+                </div>
+
+                <div class="detail-item modern-detail-item">
+                    <label>Phone Number</label>
+                    <p>
+                        <i class="bi bi-telephone detail-value-icon"></i>
+                        {{ employee.phone }}
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <hr class="form-divider">
+
+        <!-- Professional Information -->
+        <div class="detail-section">
+
+            <div class="detail-section-heading">
+                <div class="detail-section-icon">
+                    <i class="bi bi-building"></i>
+                </div>
+
+                <div>
+                    <h5>Professional Information</h5>
+                    <p>Employee's official work details</p>
+                </div>
+            </div>
+
+            <div class="detail-grid animated-detail-grid">
+
+                <div class="detail-item modern-detail-item">
+                    <label>Employee ID</label>
+                    <p>{{ employee.employee_id }}</p>
+                </div>
+
+                <div class="detail-item modern-detail-item">
+                    <label>Department</label>
+                    <p>{{ employee.department }}</p>
+                </div>
+
+                <div class="detail-item modern-detail-item">
+                    <label>Designation</label>
+                    <p>{{ employee.designation }}</p>
+                </div>
+
+                <div class="detail-item modern-detail-item">
+                    <label>Joining Date</label>
+                    <p>
+                        <i class="bi bi-calendar3 detail-value-icon"></i>
+                        {{ employee.joining_date|date:"d F Y" }}
+                    </p>
+                </div>
+
+                <div class="detail-item modern-detail-item">
+                    <label>Account Status</label>
+                    <p>
+                        {% if employee.user.is_active %}
+                            <span class="employee-status active">Active</span>
+                        {% else %}
+                            <span class="employee-status inactive">Inactive</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="detail-actions modern-detail-actions">
+
+            <a href="{% url 'employee_list' %}"
+               class="btn btn-light cancel-btn">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+
+            <a href="{% url 'employee_edit' employee.pk %}"
+               class="btn btn-primary save-btn edit-profile-btn">
+                <i class="bi bi-pencil-square"></i> Edit Employee
+            </a>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

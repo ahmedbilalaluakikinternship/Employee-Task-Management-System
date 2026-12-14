@@ -1,0 +1,324 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="employee-list-page">
+
+    <!-- Page Header -->
+    <div class="employee-header employee-list-heading">
+        <div>
+            <span class="detail-eyebrow">EMPLOYEE MANAGEMENT</span>
+            <h3>Employees</h3>
+            <p>Manage your organization's employees.</p>
+        </div>
+
+        <a href="{% url 'employee_add' %}"
+           class="btn btn-primary add-employee-btn animated-add-btn">
+            <i class="bi bi-plus-lg"></i> Add Employee
+        </a>
+    </div>
+
+    <!-- Employee List Card -->
+    <div class="employee-card modern-employee-card">
+
+        <div class="employee-card-header modern-employee-card-header">
+            <div>
+                <h5>All Employees</h5>
+                <p>View and manage your team members</p>
+            </div>
+
+            <div class="employee-search modern-employee-search">
+                <i class="bi bi-search"></i>
+                <input
+                    type="text"
+                    id="employeeSearch"
+                    placeholder="Search employees..."
+                    autocomplete="off"
+                >
+                <button type="button" id="clearSearch"
+                        class="clear-search-btn" title="Clear search">
+                    <i class="bi bi-x"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Employee Count -->
+        <div class="employee-list-meta">
+            <span>
+                <i class="bi bi-people"></i>
+                <strong id="employeeCount">{{ total_employees }}</strong> Employees
+            </span>
+            <span class="employee-list-live">
+                <span></span> Team Directory
+            </span>
+        </div>
+
+        <!-- Employee Table -->
+        <div class="table-responsive employee-table-wrapper">
+            <table class="table align-middle employee-table modern-employee-table">
+
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Employee ID</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="employeeTableBody">
+
+                    {% for employee in employees %}
+
+                    <tr class="employee-row">
+
+                        <td>
+                            <div class="employee-name">
+                                <div class="employee-avatar">
+                                    {{ employee.user.first_name|first|upper }}{{ employee.user.last_name|first|upper }}
+                                </div>
+
+                                <strong>
+                                    {{ employee.user.first_name }}
+                                    {{ employee.user.last_name }}
+                                </strong>
+                            </div>
+                        </td>
+
+                        <td>{{ employee.employee_id }}</td>
+
+                        <td>{{ employee.department }}</td>
+
+                        <td>{{ employee.designation }}</td>
+
+                        <td>{{ employee.user.email }}</td>
+
+                        <td>
+                            <span class="employee-status active">Active</span>
+                        </td>
+
+                        <td>
+                            <div class="employee-actions modern-employee-actions">
+
+                                <a href="{% url 'employee_detail' employee.pk %}"
+                                   class="view-action" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                <a href="{% url 'employee_edit' employee.pk %}"
+                                   class="edit-action" title="Edit">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+
+                                <form method="POST"
+                                action="{% url 'employee_delete' employee.pk %}"
+                                 class="delete-employee-form">
+
+                                {% csrf_token %}
+
+                                 <button type="button"
+                                 class="delete-employee"
+                                 title="Delete">
+                                 <i class="bi bi-trash"></i>
+                                 </button>
+
+                                </form>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="text-center py-4">
+                            No employees have been added yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+            <!-- Empty State -->
+            <div id="noEmployees" class="employee-empty-state" hidden>
+                <div class="empty-state-icon">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h5>No Employees Found</h5>
+                <p>Try searching with a different name, ID or department.</p>
+                <button type="button" id="resetSearch" class="btn btn-primary">
+                    Clear Search
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="employee-modal-overlay" id="deleteModal"
+     aria-hidden="true">
+
+    <div class="employee-confirm-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="deleteModalTitle">
+
+        <div class="delete-modal-icon">
+            <i class="bi bi-trash3"></i>
+        </div>
+
+        <h5 id="deleteModalTitle">Delete Employee?</h5>
+
+        <p>
+            Are you sure you want to delete
+            <strong id="deleteEmployeeName">this employee</strong>?
+            This action will remove the employee from this demo list.
+        </p>
+
+        <div class="delete-modal-actions">
+            <button type="button" class="btn modal-cancel-btn" id="cancelDelete">
+                Cancel
+            </button>
+
+            <button type="button" class="btn modal-delete-btn" id="confirmDelete">
+                <i class="bi bi-trash"></i> Delete Employee
+            </button>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    const searchInput = document.getElementById("employeeSearch");
+    const tableBody = document.getElementById("employeeTableBody");
+    const noEmployees = document.getElementById("noEmployees");
+    const employeeCount = document.getElementById("employeeCount");
+
+    const clearSearch = document.getElementById("clearSearch");
+    const resetSearch = document.getElementById("resetSearch");
+
+    const deleteModal = document.getElementById("deleteModal");
+    const deleteEmployeeName = document.getElementById("deleteEmployeeName");
+    const cancelDelete = document.getElementById("cancelDelete");
+    const confirmDelete = document.getElementById("confirmDelete");
+
+    let selectedRow = null;
+    let selectedForm = null;
+    let previousFocus = null;
+    // Initial row animations
+    document.querySelectorAll(".employee-row").forEach(function (row, index) {
+        row.style.animationDelay = `${index * 0.09}s`;
+    });
+
+    // Search Employees
+    function searchEmployees() {
+        const searchValue = searchInput.value.trim().toLowerCase();
+        const rows = tableBody.querySelectorAll(".employee-row");
+
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+            const employeeData = row.textContent.toLowerCase();
+            const isVisible = employeeData.includes(searchValue);
+
+            if (isVisible && row.classList.contains("removing")) {
+                return;
+            }
+
+            row.hidden = !isVisible;
+
+            if (isVisible) {
+                visibleCount++;
+            }
+        });
+
+        employeeCount.textContent = visibleCount;
+        noEmployees.hidden = visibleCount !== 0;
+        clearSearch.classList.toggle("visible", searchValue.length > 0);
+    }
+
+    searchInput.addEventListener("input", searchEmployees);
+
+    function resetEmployeeSearch() {
+        searchInput.value = "";
+        searchEmployees();
+        searchInput.focus();
+    }
+
+    clearSearch.addEventListener("click", resetEmployeeSearch);
+    resetSearch.addEventListener("click", resetEmployeeSearch);
+
+    // Open Custom Delete Modal
+    tableBody.addEventListener("click", function (event) {
+        const deleteButton = event.target.closest(".delete-employee");
+
+        if (!deleteButton) return;
+
+        selectedRow = deleteButton.closest("tr");
+        previousFocus = deleteButton;
+        selectedForm = deleteButton.closest(".delete-employee-form");
+
+        const employeeName = selectedRow.querySelector(
+            ".employee-name strong"
+        ).textContent;
+
+        deleteEmployeeName.textContent = employeeName;
+
+        deleteModal.classList.add("show");
+        deleteModal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+
+        confirmDelete.focus();
+    });
+
+    // Close Modal
+    function closeDeleteModal() {
+        deleteModal.classList.remove("show");
+        deleteModal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+
+        if (previousFocus && previousFocus.isConnected) {
+            previousFocus.focus();
+        }
+
+        selectedRow = null;
+        selectedForm = null;
+    }
+
+    cancelDelete.addEventListener("click", closeDeleteModal);
+
+    deleteModal.addEventListener("click", function (event) {
+        if (event.target === deleteModal) {
+            closeDeleteModal();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && deleteModal.classList.contains("show")) {
+            closeDeleteModal();
+        }
+    });
+
+    // Confirm Delete - Database Backend
+confirmDelete.addEventListener("click", function () {
+
+    if (!selectedForm) return;
+
+    selectedForm.submit();
+
+});
+</script>
+{% endblock %}

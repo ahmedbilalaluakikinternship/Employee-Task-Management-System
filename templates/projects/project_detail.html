@@ -1,0 +1,214 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="project-detail-page">
+
+    <!-- Page Header -->
+    <div class="project-detail-header">
+        <div>
+            <span class="detail-eyebrow">PROJECT MANAGEMENT</span>
+            <h2>Project Details</h2>
+            <p>View complete information about this project.</p>
+        </div>
+
+        <div class="project-detail-header-actions">
+            <a href="{% url 'project_edit' project.pk %}" class="project-edit-btn">
+                <i class="bi bi-pencil-square"></i> Edit Project
+            </a>
+
+            <a href="{% url 'project_list' %}" class="project-back-btn">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <!-- Project Overview -->
+    <div class="project-overview-card">
+        <div class="project-overview-top">
+
+            <div class="project-overview-icon">
+                <i class="bi bi-kanban"></i>
+            </div>
+
+            <div class="project-overview-info">
+                <span class="project-code">PRJ-{{ project.pk|stringformat:"03d" }}</span>
+
+                <h3>{{ project.project_name }}</h3>
+
+                <p>
+                    {{ project.description|default:"No project description available." }}
+                </p>
+            </div>
+
+            <span class="project-status-badge active">
+                {{ project.status }}
+            </span>
+
+        </div>
+
+        <div class="project-progress-area">
+
+            <div class="project-progress-heading">
+                <span>Project Progress</span>
+                <strong>{{ progress }}%</strong>
+            </div>
+
+            <div class="project-progress-track">
+                <div class="project-progress-fill"
+                     style="width: {{ progress }}%;">
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="project-detail-stats">
+
+        <div class="project-stat-card">
+            <div class="project-stat-icon blue">
+                <i class="bi bi-list-check"></i>
+            </div>
+            <div>
+                <span>Total Tasks</span>
+                <h3>{{ total_tasks }}</h3>
+            </div>
+        </div>
+
+        <div class="project-stat-card">
+            <div class="project-stat-icon green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div>
+                <span>Completed Tasks</span>
+                <h3>{{ completed_tasks }}</h3>
+            </div>
+        </div>
+
+        <div class="project-stat-card">
+            <div class="project-stat-icon orange">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+                <span>Pending Tasks</span>
+                <h3>{{ pending_tasks }}</h3>
+            </div>
+        </div>
+
+        <div class="project-stat-card">
+            <div class="project-stat-icon purple">
+                <i class="bi bi-people"></i>
+            </div>
+            <div>
+                <span>Team Members</span>
+                <h3>{{ team_member_count }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Project Information -->
+        <div class="col-lg-7">
+            <div class="project-detail-card">
+
+                <div class="project-detail-card-heading">
+                    <i class="bi bi-info-circle"></i>
+                    <h5>Project Information</h5>
+                </div>
+
+                <div class="project-information-grid">
+
+                    <div class="project-info-item">
+                        <span>Created By</span>
+                        <strong>
+                            {{ project.created_by.get_full_name|default:project.created_by.username }}
+                        </strong>
+                    </div>
+
+                    <div class="project-info-item">
+                        <span>Project Status</span>
+                        <strong>{{ project.status }}</strong>
+                    </div>
+
+                    <div class="project-info-item">
+                        <span>Start Date</span>
+                        <strong>{{ project.start_date|date:"d F Y" }}</strong>
+                    </div>
+
+                    <div class="project-info-item">
+                        <span>Due Date</span>
+                        <strong>{{ project.end_date|date:"d F Y" }}</strong>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Members -->
+        <div class="col-lg-5">
+            <div class="project-detail-card">
+
+                <div class="project-detail-card-heading">
+                    <i class="bi bi-people"></i>
+                    <h5>Team Members</h5>
+                </div>
+
+                <div class="project-team-list">
+
+                    {% for membership in team_members %}
+
+                    <div class="project-team-member">
+
+                        <div class="project-team-avatar">
+                            {% with member=membership.employee.user %}
+                                {% if member.first_name %}
+                                    {{ member.first_name|slice:":1"|upper }}{{ member.last_name|slice:":1"|upper }}
+                                {% else %}
+                                    {{ member.username|slice:":2"|upper }}
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+
+                        <div>
+                            <strong>
+                                {{ membership.employee.user.get_full_name|default:membership.employee.user.username }}
+                            </strong>
+
+                            <span>
+                                {{ membership.employee.designation }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    {% empty %}
+
+                    <p>No team members assigned to this project yet.</p>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Project Description -->
+    <div class="project-detail-card project-description-card">
+
+        <div class="project-detail-card-heading">
+            <i class="bi bi-card-text"></i>
+            <h5>Project Description</h5>
+        </div>
+
+        <p>
+            {{ project.description|default:"No project description available."|linebreaksbr }}
+        </p>
+
+    </div>
+
+</div>
+{% endblock %}

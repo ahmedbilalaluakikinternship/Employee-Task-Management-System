@@ -1,0 +1,109 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="project-form-page">
+
+    <div class="project-form-header">
+        <div>
+            <span class="detail-eyebrow">PROJECT MANAGEMENT</span>
+            <h2>{{ page_title|default:"Create New Project" }}</h2>
+            <p>Add project information and manage project details.</p>
+        </div>
+
+        <a href="{% url 'project_list' %}" class="project-back-btn">
+            <i class="bi bi-arrow-left"></i> Back to Projects
+        </a>
+    </div>
+
+    <form method="POST" class="project-form-card">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="project-form-section">
+            <div class="project-section-heading">
+                <i class="bi bi-folder2-open"></i>
+                <div>
+                    <h5>Basic Information</h5>
+                    <p>Enter the basic project details.</p>
+                </div>
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Project Name *</label>
+                    {{ form.project_name }}
+                    {% for error in form.project_name.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Project Description</label>
+                    {{ form.description }}
+                    {% for error in form.description.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+
+        <div class="project-form-section">
+            <div class="project-section-heading">
+                <i class="bi bi-calendar-week"></i>
+                <div>
+                    <h5>Timeline & Planning</h5>
+                    <p>Set project dates and status.</p>
+                </div>
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Start Date *</label>
+                    {{ form.start_date }}
+                    {% for error in form.start_date.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Due Date *</label>
+                    {{ form.end_date }}
+                    {% for error in form.end_date.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Project Status</label>
+                    {{ form.status }}
+                    {% for error in form.status.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+
+        <div class="project-form-actions">
+            <a href="{% url 'project_list' %}" class="project-cancel-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="project-submit-btn">
+                <i class="bi bi-check-circle"></i>
+                {% if project %}Update Project{% else %}Create Project{% endif %}
+            </button>
+        </div>
+
+    </form>
+</div>
+{% endblock %}

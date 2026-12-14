@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}ETMS{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <!-- Custom CSS -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<div class="app-wrapper">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+
+        <!-- Brand -->
+        <div class="brand">
+            <i class="bi bi-people-fill"></i>
+            <span>ETMS</span>
+        </div>
+
+        <div class="sidebar-menu">
+
+            {% if request.user.is_authenticated and request.user.is_staff %}
+
+                <!-- ADMIN SIDEBAR -->
+                <p class="menu-heading">ADMIN WORKSPACE</p>
+
+                <a href="{% url 'admin_dashboard' %}"
+                   class="menu-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                    <i class="bi bi-house-door"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="{% url 'employee_list' %}"
+                   class="menu-link">
+                    <i class="bi bi-people"></i>
+                    <span>Employees</span>
+                </a>
+
+                <a href="{% url 'project_list' %}"
+                   class="menu-link">
+                    <i class="bi bi-folder"></i>
+                    <span>Projects</span>
+                </a>
+
+                <a href="{% url 'task_list' %}"
+                   class="menu-link">
+                    <i class="bi bi-check2-square"></i>
+                    <span>Tasks</span>
+                </a>
+
+                <a href="{% url 'report_dashboard' %}"
+                   class="menu-link">
+                    <i class="bi bi-bar-chart"></i>
+                    <span>Reports</span>
+                </a>
+
+            {% else %}
+
+                <!-- EMPLOYEE SIDEBAR -->
+                <p class="menu-heading">MY WORKSPACE</p>
+
+                <a href="{% url 'employee_dashboard' %}"
+                   class="menu-link {% if request.resolver_match.url_name == 'employee_dashboard' %}active{% endif %}">
+                    <i class="bi bi-house-door"></i>
+                    <span>My Dashboard</span>
+                </a>
+
+                <a href="{% url 'task_list' %}"
+                   class="menu-link">
+                    <i class="bi bi-check2-square"></i>
+                    <span>My Tasks</span>
+                </a>
+
+                <a href="{% url 'project_list' %}"
+                   class="menu-link">
+                    <i class="bi bi-folder"></i>
+                    <span>My Projects</span>
+                </a>
+
+                
+
+            {% endif %}
+
+        </div>
+
+        <!-- Sidebar Bottom -->
+        <div class="sidebar-bottom">
+
+            {% if request.user.is_authenticated %}
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+            {% csrf_token %}
+
+             <button type="submit" class="menu-link">
+             <i class="bi bi-box-arrow-left"></i>
+             <span>Logout</span>
+             </button>
+             </form>
+             {% endif %}
+
+        </div>
+
+    </aside>
+
+
+    <!-- Main Section -->
+    <div class="main-section">
+
+        <!-- Top Navbar -->
+        <nav class="top-navbar">
+
+            <div class="navbar-left">
+
+                <button class="menu-toggle" id="menuToggle"
+                        type="button" aria-label="Toggle sidebar">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <span class="system-name">
+                    Employee & Task Management System
+                </span>
+
+            </div>
+
+            <div class="navbar-right">
+
+                <div class="user-info">
+
+                    <div class="user-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <div class="user-details">
+
+                        <span class="user-name">
+                            {% if request.user.is_authenticated %}
+                                {{ request.user.get_full_name|default:request.user.username }}
+                            {% else %}
+                                Guest
+                            {% endif %}
+                        </span>
+
+                        <small>
+                            {% if request.user.is_authenticated and request.user.is_staff %}
+                                Administrator
+                            {% else %}
+                                Employee
+                            {% endif %}
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+
+        <!-- Page Content -->
+        <main class="page-content">
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<!-- Custom JavaScript -->
+<script src="{% static 'js/script.js' %}"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
