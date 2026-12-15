@@ -160,11 +160,9 @@ def employee_add(request):
 
                 return redirect('employee_list')
 
-            except Exception:
-                messages.error(
-                    request,
-                    'Unable to create employee. Please try again.'
-                )
+            except Exception as e:
+                print("EMPLOYEE CREATION ERROR:", repr(e))
+            messages.error(request, 'Unable to create employee. Please try again.')
 
     else:
         form = EmployeeCreationForm()
