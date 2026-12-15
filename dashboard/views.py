@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required,user_passes_test
 from django.utils import timezone
 
 from employees.models import EmployeeProfile
@@ -8,7 +8,7 @@ from tasks.models import Task
 from django.utils import timezone
 
 
-@login_required
+@user_passes_test(lambda user: user.is_staff)
 def admin_dashboard(request):
 
     # Only Admin can access this dashboard
